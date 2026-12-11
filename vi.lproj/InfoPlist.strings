@@ -1,0 +1,10 @@
+"CFBundleDisplayName" = "xnIsland";
+"CFBundleName" = "xnIsland";
+"NSAppleEventsUsageDescription" = "xnIsland cần kết nối với ứng dụng âm nhạc để hiển thị bài đang phát và điều khiển phát nhạc.";
+"NSAudioCaptureUsageDescription" = "xnIsland cần thu âm thanh hệ thống để hiển thị sóng âm chuyển động theo nhạc.";
+"NSBluetoothAlwaysUsageDescription" = "xnIsland đọc mức pin AirPods để hiển thị trong notch khi bạn kết nối tai nghe.";
+"NSCameraUsageDescription" = "xnIsland dùng camera trên máy Mac này để nhận diện khuôn mặt và mở khóa bằng Face ID. Hình ảnh từ camera được xử lý ngay trên máy Mac.";
+"NSLocalNetworkUsageDescription" = "xnIsland dùng mạng cục bộ để nhận diện HomePod đang phát nhạc.";
+"NSLocationUsageDescription" = "xnIsland cần vị trí của bạn để hiển thị thời tiết chính xác trong notch và trên màn hình khóa.";
+"NSLocationWhenInUseUsageDescription" = "xnIsland dùng vị trí của bạn để hiển thị thời tiết địa phương trong notch.";
+"NSHumanReadableCopyright" = "© 2026 xnIsland. Bảo lưu mọi quyền.";

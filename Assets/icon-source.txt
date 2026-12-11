@@ -1,0 +1,2 @@
+Icon supplied by the user on 2026-12-11.
+The supplied PNG is preserved unchanged. Sizes for AppIcon.icns are encoded by make_icon.swift.
