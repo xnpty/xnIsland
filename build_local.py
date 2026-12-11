@@ -14,6 +14,8 @@ import tempfile
 from patch_app import DEFAULT_LICENSE, ORIGINAL_SHA256, apply, verify
 import customize_app
 import runtime_bundle
+import sidebar_patch
+from bundle_archive import archive_bundle
 
 
 ROOT = Path(__file__).resolve().parent
@@ -100,6 +102,10 @@ def localize(bundle):
     if required_keys - translated_keys:
         raise ValueError("Vietnamese localization is missing existing interface strings.")
     info.update(CFBundleDisplayName=APP_NAME, CFBundleName=APP_NAME, CFBundleIdentifier=APP_ID)
+    info.pop("CFBundleIconName", None)
+    info.pop("CFBundleIcons", None)
+    info["CFBundleIconFile"] = "xnIslandIcon.icns"
+    info["LSMultipleInstancesProhibited"] = True
     info.pop("CFBundleURLTypes", None)
     info["NSBonjourServices"] = [value for value in info.get("NSBonjourServices", []) if "canopy" not in value.lower()]
     info["CFBundleShortVersionString"] = UPDATE_CONFIG["version"]
@@ -113,15 +119,16 @@ def localize(bundle):
         if key.endswith("UsageDescription") or key == "NSHumanReadableCopyright":
             info[key] = value
     info_path.write_bytes(plistlib.dumps(info))
-    command("/usr/bin/swift", ROOT / "make_icon.swift", ROOT / "Assets/AppIcon.png", resources / "AppIcon.icns")
-    shutil.copyfile(ROOT / "Assets/AppIcon.png", resources / "MenuBarIcon.png")
+    command("/usr/bin/swift", ROOT / "make_icon.swift", ROOT / "Assets/AppIcon.png", resources / "xnIslandIcon.icns")
+    (resources / "AppIcon.icns").unlink(missing_ok=True)
+    shutil.copyfile(ROOT / "Assets/MenuBarIcon.png", resources / "MenuBarIcon.png")
 
 
 def verify_media_resources(source, bundle):
     original = resource_hashes(source)
     current = resource_hashes(bundle)
     for relative, digest in original.items():
-        if relative.endswith(".strings") or relative == "Contents/Resources/AppIcon.icns":
+        if relative.endswith(".strings") or relative in {"Contents/Resources/AppIcon.icns", "Contents/Resources/xnIslandIcon.icns", "Contents/Resources/MenuBarIcon.png"}:
             continue
         if current.get(relative) != digest:
             raise ValueError(f"Unexpected change to the media resource {relative}.")
@@ -143,9 +150,11 @@ def build(source, destination):
 
     workspace = ROOT / "build"
     workspace.mkdir(exist_ok=True)
+    staging = ROOT / ".work"
+    staging.mkdir(exist_ok=True)
     command("/usr/bin/swift", ROOT / "sign_update.swift", "keygen",
             ROOT / ".keys/update.ed25519", ROOT / "Assets/UpdatePublicKey.txt")
-    with tempfile.TemporaryDirectory(prefix="xnisland-stage-", dir=workspace) as temporary:
+    with tempfile.TemporaryDirectory(prefix="xnisland-stage-", dir=staging) as temporary:
         stage = Path(temporary)
         bundle = stage / f"{APP_NAME}.app"
         shutil.copytree(source, bundle, symlinks=True)
@@ -153,6 +162,7 @@ def build(source, destination):
         report = stage / "changes.json"
         apply(binary, report)
         customize_app.apply(binary, report)
+        sidebar_patch.apply(binary, report)
         localize(bundle)
         binary = bundle / "Contents/MacOS" / APP_NAME
         runtime_bundle.install(bundle, binary)
@@ -175,6 +185,7 @@ def build(source, destination):
         verify(binary)
         customize_app.verify(binary)
         runtime_bundle.verify(binary)
+        sidebar_patch.verify(binary)
         verify_media_resources(source, bundle)
 
         # This executable was built locally, so its downloaded source's
@@ -190,7 +201,9 @@ def build(source, destination):
         previous = None
         if destination.exists():
             stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
-            previous = workspace / f"xnIsland-previous-{stamp}.app"
+            rollback = staging / "rollback"
+            rollback.mkdir(exist_ok=True)
+            previous = rollback / f"xnIsland-previous-{stamp}.app"
             destination.rename(previous)
         try:
             shutil.move(str(bundle), str(destination))
@@ -211,15 +224,30 @@ def build(source, destination):
             (destination / "Contents/MacOS" / APP_NAME).read_bytes()
         ).hexdigest()
         (workspace / "changes.json").write_text(json.dumps(details, indent=2) + "\n")
+        if previous:
+            archive_bundle(previous, workspace / "backups" / f"{previous.stem}.zip")
+        destination.touch()
     print(f"Installed {destination}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("/Applications/Canopy.app"))
+    candidates = [Path("/Applications/Canopy.app"), ROOT / "build/Input.app.zip", ROOT / "build/Input.app"]
+    default_source = next((path for path in candidates if path.exists()), candidates[0])
+    parser.add_argument("--source", type=Path, default=default_source)
     parser.add_argument("--destination", type=Path, default=Path.home() / f"Applications/{APP_NAME}.app")
     args = parser.parse_args()
-    build(args.source, args.destination)
+    if args.source.is_file() and args.source.suffix == ".zip":
+        staging = ROOT / ".work"
+        staging.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="input-", dir=staging) as temporary:
+            command("/usr/bin/ditto", "-x", "-k", args.source, temporary)
+            applications = list(Path(temporary).glob("*.app"))
+            if len(applications) != 1:
+                raise ValueError("The input archive must contain one supported application.")
+            build(applications[0], args.destination)
+    else:
+        build(args.source, args.destination)
 
 
 if __name__ == "__main__":

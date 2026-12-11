@@ -9,7 +9,8 @@ English · [Tiếng Việt](README.vi.md)
 Music controls, live audio waveforms, battery information, weather and activities around your Mac's notch.
 
 - English and Vietnamese, with an **EN / VI** menu that remembers your choice.
-- Your chosen icon in both Applications and the menu bar.
+- Your chosen application icon and a monochrome menu bar symbol that follows macOS appearance.
+- Only one instance runs at a time; Portal is removed from the settings sidebar.
 - Default license: **`anhtai`**, with no expiration.
 - Updates from GitHub Releases, verified with an Ed25519 signature.
 - macOS 26 or later, on Intel and Apple silicon.

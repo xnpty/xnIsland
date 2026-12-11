@@ -1,0 +1,4 @@
+Generated with the built-in image_gen tool from the supplied xnIsland app icon.
+
+Final edit prompt:
+Clean up this menu-bar template icon. Keep its recognizable asymmetric wave/cloud OUTER contour, but fill the entire enclosed interior with 100% opaque pure white, producing ONE solid closed silhouette, with no inner hole, no thin bottom outline and no dark or transparent patches inside the shape. Make every outer edge perfectly smooth and vector-clean. Remove ALL isolated pixels, speckles, dust, roughness, brush texture, jagged hairs and partial outlines outside the silhouette. Transparent alpha-zero background. No rounded-square tile, no gray, no shading, no glow, no gradients. Center the single solid white horizontal symbol, filling about 90% of the square canvas width. The result must be as clean as a system macOS menu bar template symbol.

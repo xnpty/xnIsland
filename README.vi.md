@@ -9,7 +9,8 @@
 Điều khiển nhạc, xem sóng âm, pin, thời tiết và các hoạt động ngay tại notch trên máy Mac.
 
 - Tiếng Anh và tiếng Việt, với menu **EN / VI** ghi nhớ lựa chọn.
-- Icon bạn chọn được dùng cho ứng dụng và thanh menu.
+- Icon ứng dụng theo ảnh bạn chọn; biểu tượng thanh menu đơn sắc theo giao diện macOS.
+- Chỉ chạy một phiên ứng dụng; đã xóa Portal khỏi sidebar cài đặt.
 - License mặc định **`anhtai`**, không giới hạn thời gian sử dụng.
 - Cập nhật qua GitHub Releases, kiểm tra bằng chữ ký Ed25519.
 - Yêu cầu macOS 26 trở lên, hỗ trợ Intel và Apple silicon.

@@ -3,8 +3,8 @@ import ObjectiveC.runtime
 
 private final class MenuBarImage: NSImage {
     override var isTemplate: Bool {
-        get { false }
-        set { }
+        get { true }
+        set { super.isTemplate = true }
     }
 }
 
@@ -16,7 +16,7 @@ final class StatusIconController {
         guard let url = Bundle.main.url(forResource: "MenuBarIcon", withExtension: "png"),
               let image = MenuBarImage(contentsOf: url) else { return nil }
         image.size = NSSize(width: 18, height: 18)
-        image.isTemplate = false
+        image.isTemplate = true
         return image
     }()
 

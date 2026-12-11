@@ -85,7 +85,7 @@ private final class LanguageMenuController: NSObject {
         UserDefaults.standard.synchronize()
         let restart = Process()
         restart.executableURL = URL(fileURLWithPath: "/bin/sh")
-        restart.arguments = ["-c", "while /bin/kill -0 \"$1\" 2>/dev/null; do /bin/sleep 0.2; done\nexec /usr/bin/open -n \"$2\"", "xnIsland-language", String(ProcessInfo.processInfo.processIdentifier), Bundle.main.bundleURL.path]
+        restart.arguments = ["-c", "while /bin/kill -0 \"$1\" 2>/dev/null; do /bin/sleep 0.2; done\nexec /usr/bin/open \"$2\"", "xnIsland-language", String(ProcessInfo.processInfo.processIdentifier), Bundle.main.bundleURL.path]
         restart.standardOutput = FileHandle.nullDevice
         restart.standardError = FileHandle.nullDevice
         do {
@@ -111,6 +111,7 @@ private extension NSMenu {
 
 @_cdecl("XNInstallLanguageMenu")
 public func installLanguageMenu() {
+    SingleInstance.enforce()
     StatusIconController.installHooks()
     DispatchQueue.main.async { LanguageMenuController.shared.install() }
 }
