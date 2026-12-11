@@ -27,9 +27,13 @@ def main():
     if run("git", "status", "--porcelain", capture=True).stdout:
         raise ValueError("Commit the project changes before publishing.")
     commit = run("git", "rev-parse", "HEAD", capture=True).stdout.strip()
+    tagged_commit = run("git", "rev-parse", f"{tag}^{{commit}}", capture=True).stdout.strip()
+    if tagged_commit != commit:
+        raise ValueError(f"The local {tag} tag must point to the current release commit.")
     manifest = json.loads((ROOT / "dist/app.json").read_text())
     expected_url = f"https://github.com/{repository}/releases/download/{tag}/xnIsland.zip"
-    if manifest["url"] != expected_url or manifest["build"] != config["build"]:
+    if (manifest["url"] != expected_url or manifest["build"] != config["build"]
+            or manifest["version"] != config["version"]):
         raise ValueError("Prepare the current release with release.py before publishing.")
     assets = [ROOT / "dist" / name for name in ["xnIsland.dmg", "xnIsland.zip", "app.json", "SHA256SUMS"]]
     if any(not asset.is_file() for asset in assets):
@@ -52,8 +56,7 @@ def main():
     elif json.loads(repo.stdout)["private"]:
         raise ValueError("This repository is private. The application's unauthenticated update feed requires a public repository.")
     git_auth = ["git", "-c", "credential.helper=", "-c", f"credential.helper=!{shlex.quote(gh)} auth git-credential"]
-    run(*git_auth, "push", "--set-upstream", "origin", "HEAD:main")
-    run(*git_auth, "push", "origin", tag)
+    run(*git_auth, "push", "--atomic", "--set-upstream", "origin", "HEAD:main", tag)
     run(gh, "release", "create", tag, *assets, "--repo", repository,
         "--verify-tag", "--target", commit, "--title", f"xnIsland {config['version']}",
         "--notes-file", ROOT / "dist/release-notes.md", "--latest")

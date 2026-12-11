@@ -4,16 +4,28 @@
 
 English · [Tiếng Việt](README.vi.md)
 
-<img src="Assets/AppIcon.png" alt="xnIsland icon" width="160">
+<img src="Assets/AppIcon.png" alt="xnIsland" width="160">
 
-Music controls, live audio waveforms, battery information, weather and activities around your Mac's notch.
+Your music, device status and everyday controls, together around your Mac's notch. Expand the island to control playback, follow lyrics or check the weather without leaving your workspace.
 
-- English and Vietnamese, with an **EN / VI** menu that remembers your choice.
-- Your chosen application icon and a monochrome menu bar symbol that follows macOS appearance.
-- Only one instance runs at a time; Portal is removed from the settings sidebar.
-- Default license: **`anhtai`**, with no expiration.
-- Updates from GitHub Releases, verified with an Ed25519 signature.
-- macOS 26 or later, on Intel and Apple silicon.
+[**Download xnIsland 1.0 · DMG**](https://github.com/xnpty/xnIsland/releases/latest/download/xnIsland.dmg)
+
+## Features
+
+| Feature | What you can do |
+| --- | --- |
+| Music | Control playback, view album artwork, follow lyrics and watch live audio waveforms. |
+| Equalizer | Adjust the sound to suit your listening preferences. |
+| Lock screen | Keep music controls, artwork, weather and Focus information within reach. |
+| Battery | See battery and charging status through compact overlays. |
+| Weather | Check local conditions and swipe between the player and weather views. |
+| Focus | Show the active mode and choose which overlays appear while you focus. |
+| Appearance | Choose Liquid Glass, light or dark styling and adjust the island's presentation. |
+| Haptics | Enable tactile feedback for supported interactions. |
+| Languages | Switch between English and Vietnamese with the **EN / VI** menu. |
+| Updates | Receive updates through GitHub Releases. |
+
+Default license: **`anhtai`**. No time limit.
 
 ## Install
 
@@ -21,29 +33,8 @@ Music controls, live audio waveforms, battery information, weather and activitie
 2. Open the DMG and drag **xnIsland.app** into **Applications**.
 3. Launch xnIsland and grant the permissions needed by the features you use.
 
-To change languages, right-click xnIsland's menu bar icon and select **EN / VI**. The app restarts to apply your choice.
+To change languages, right-click the xnIsland menu bar icon and select **EN / VI**. The app remembers your choice and restarts to apply it.
 
-## Build and release
+Requires **macOS 26 or later**. Supports **Intel** and **Apple silicon**.
 
-The packaging tools require the supported input application bundle. Set the repository, version and build number in `update_config.json`, then run:
-
-```sh
-python3 build_local.py --source /path/to/input.app
-python3 release.py
-```
-
-`dist/` contains `xnIsland.dmg`, `xnIsland.zip`, `app.json`, `SHA256SUMS` and release notes. The DMG is the installer; the built-in updater uses the ZIP.
-
-To upload the prepared release to an existing repository, after authenticating GitHub CLI:
-
-```sh
-python3 release.py --publish
-```
-
-For the first publication, commit the project, create the version tag, then run `python3 publish.py`. This creates the public repository if needed, pushes the source and tag, and uploads the prepared release. The public repository lets the app download updates without signing in.
-
-The update signing key is stored locally at `.keys/update.ed25519` and excluded from Git. Keep a private backup for future releases. The public key is embedded into each build.
-
-This build uses a local ad-hoc signature. WeatherKit requires the developer's signing identity and provisioning profile. Graphical behavior has not been verified in the tool environment.
-
-The icon is supplied by the developer and stored in [Assets/AppIcon.png](Assets/AppIcon.png).
+[Build and release documentation](DEVELOPMENT.md)

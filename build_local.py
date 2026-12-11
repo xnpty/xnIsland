@@ -15,6 +15,7 @@ from patch_app import DEFAULT_LICENSE, ORIGINAL_SHA256, apply, verify
 import customize_app
 import runtime_bundle
 import sidebar_patch
+import interface_patch
 from bundle_archive import archive_bundle
 
 
@@ -122,6 +123,7 @@ def localize(bundle):
     command("/usr/bin/swift", ROOT / "make_icon.swift", ROOT / "Assets/AppIcon.png", resources / "xnIslandIcon.icns")
     (resources / "AppIcon.icns").unlink(missing_ok=True)
     shutil.copyfile(ROOT / "Assets/MenuBarIcon.png", resources / "MenuBarIcon.png")
+    command("/usr/bin/swift", ROOT / "make_header_icon.swift", ROOT / "Assets/AppIcon.png", resources / "XNBrand.png")
 
 
 def verify_media_resources(source, bundle):
@@ -163,6 +165,7 @@ def build(source, destination):
         apply(binary, report)
         customize_app.apply(binary, report)
         sidebar_patch.apply(binary, report)
+        interface_patch.apply(binary, report)
         localize(bundle)
         binary = bundle / "Contents/MacOS" / APP_NAME
         runtime_bundle.install(bundle, binary)
@@ -186,6 +189,7 @@ def build(source, destination):
         customize_app.verify(binary)
         runtime_bundle.verify(binary)
         sidebar_patch.verify(binary)
+        interface_patch.verify(binary)
         verify_media_resources(source, bundle)
 
         # This executable was built locally, so its downloaded source's

@@ -12,6 +12,7 @@ from customize_app import verify
 from make_dmg import create as create_dmg
 from sidebar_patch import verify as verify_sidebar
 from runtime_bundle import verify as verify_runtime
+from interface_patch import verify as verify_interface
 
 ROOT = Path(__file__).resolve().parent
 
@@ -33,6 +34,7 @@ def main():
     verify(args.app / "Contents/MacOS" / info["CFBundleExecutable"])
     verify_sidebar(args.app / "Contents/MacOS" / info["CFBundleExecutable"])
     verify_runtime(args.app / "Contents/MacOS" / info["CFBundleExecutable"])
+    verify_interface(args.app / "Contents/MacOS" / info["CFBundleExecutable"])
     run("/usr/bin/codesign", "--verify", "--deep", "--strict", args.app)
     output = ROOT / "dist"
     output.mkdir(exist_ok=True)
@@ -49,12 +51,13 @@ def main():
     ], text=True).strip()
     tag = f"v{config['version']}"
     changelog = {
-        "new": ["Icon xnIsland mới cho ứng dụng và thanh menu.", "Bộ cài DMG kéo thả vào Applications.", "Giao diện tiếng Việt và menu chuyển EN / VI.", "License anhtai không giới hạn thời gian.",
-                "Cập nhật qua GitHub với chữ ký Ed25519."],
-        "fixed": ["Xóa mục Portal khỏi sidebar cài đặt và đổi tên nhóm thành xnIsland.",
-                  "Sửa icon ứng dụng bị bộ icon cũ ghi đè.",
-                  "Icon thanh menu đơn sắc theo giao diện macOS.",
-                  "Chỉ chạy một phiên ứng dụng, tránh tạo thêm bản chạy khi đổi ngôn ngữ."]
+        "new": ["Điều khiển nhạc, ảnh bìa, lời bài hát và sóng âm ngay tại notch.",
+                "Bộ chỉnh âm, tiện ích màn hình khóa, thông tin pin và sạc.",
+                "Thời tiết địa phương và chế độ Tập trung.",
+                "Giao diện Liquid Glass, sáng hoặc tối; phản hồi xúc giác.",
+                "Chuyển tiếng Anh và tiếng Việt bằng menu EN / VI.",
+                "License anhtai không giới hạn thời gian; cập nhật qua GitHub."],
+        "fixed": []
     }
     manifest = {
         "version": config["version"], "build": config["build"], "minimum_os": config["minimumOS"],
@@ -66,9 +69,19 @@ def main():
         f"{hashlib.sha256(asset.read_bytes()).hexdigest()}  {asset.name}\n"
         for asset in [archive, disk_image]
     ))
-    notes = "xnIsland " + config["version"] + "\n\n" + "\n".join(
-        f"- {item}" for items in changelog.values() for item in items
-    ) + "\n\nYêu cầu macOS 26 trở lên. Hỗ trợ Intel và Apple silicon.\n"
+    notes = (f"# xnIsland {config['version']}\n\n**The Dynamic Island, on your Mac.**\n\n"
+             "## English\n\n"
+             "- Music controls, album artwork, lyrics and live waveforms around your Mac's notch.\n"
+             "- Equalizer, lock screen widgets, battery and charging information.\n"
+             "- Local weather and Focus status.\n"
+             "- Liquid Glass, light and dark appearances, with optional haptic feedback.\n"
+             "- English and Vietnamese through the EN / VI menu.\n"
+             "- Default license **anhtai**, with no time limit. Updates through GitHub.\n\n"
+             "Install: open **xnIsland.dmg** and drag **xnIsland.app** into **Applications**.\n\n"
+             "Requires macOS 26 or later. Supports Intel and Apple silicon.\n\n"
+             "## Tiếng Việt\n\n" + "\n".join(f"- {item}" for item in changelog["new"]) +
+             "\n\nCài đặt: mở **xnIsland.dmg**, kéo **xnIsland.app** vào **Applications**.\n\n"
+             "Yêu cầu macOS 26 trở lên. Hỗ trợ Intel và Apple silicon.\n")
     (output / "release-notes.md").write_text(notes)
     print(f"Prepared {archive} and app.json for {config['repository']}.")
     if args.publish:

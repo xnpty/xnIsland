@@ -18,13 +18,16 @@ def install(bundle, binary):
         target = f"{architecture}-apple-macos26.0"
         bootstrap = workspace / f"bootstrap-{architecture}.o"
         instance_lock = workspace / f"instance-lock-{architecture}.o"
+        view_cleanup = workspace / f"view-cleanup-{architecture}.o"
         library = workspace / f"XNLanguage-{architecture}.dylib"
         subprocess.run(["/usr/bin/clang", "-target", target, "-c", str(ROOT / "Runtime/bootstrap.c"), "-o", str(bootstrap)], check=True)
         subprocess.run(["/usr/bin/clang", "-target", target, "-c", str(ROOT / "Runtime/instance_lock.c"), "-o", str(instance_lock)], check=True)
+        subprocess.run(["/usr/bin/clang", "-target", target, "-c", str(ROOT / "Runtime/ViewCleanup.c"), "-o", str(view_cleanup)], check=True)
         subprocess.run(["/usr/bin/swiftc", "-target", target, "-emit-library", "-module-name", "XNLanguage",
                         "-Xlinker", "-install_name", "-Xlinker", LIBRARY_PATH,
                         str(ROOT / "Runtime/LanguageMenu.swift"), str(ROOT / "Runtime/StatusIcon.swift"),
-                        str(ROOT / "Runtime/SingleInstance.swift"), str(bootstrap), str(instance_lock),
+                        str(ROOT / "Runtime/SingleInstance.swift"), str(bootstrap), str(instance_lock), str(view_cleanup),
+                        "-framework", "SwiftUI",
                         "-o", str(library)], check=True)
         slices.append(library)
     destination = bundle / "Contents/Frameworks/XNLanguage.dylib"
